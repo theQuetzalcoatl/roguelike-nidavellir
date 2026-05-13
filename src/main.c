@@ -61,18 +61,16 @@ void generate_world_objects(void)
   int summoned_mobs[] = {ID_PLAYER, ID_DRAUGR, ID_DRAUGR, ID_GOBLIN, ID_GOBLIN, ID_DRAUGR};
   for(uint32_t i = 0; i < ELEMENT_COUNT(summoned_mobs); ++i) mob_summon(summoned_mobs[i]); /* player should be summoned first to be updated first, otherwise some mobs will be before him, and they see him at a previous point in time */
   for(int it = 20; it; --it){
-    uint32_t oo = CALC_RAND(10000, 0);
+    uint32_t oo = CALC_RAND(10000, 0); // TODO: make it nicer
     int type = (oo > 8000) ? I_armor : I_potion;
     item_spawn(type);
   }
-
 }
 
 
 int main(void)
 {
   mob_t *player = NULL;
-  room_t *r = NULL;
   uint64_t turns = 0, prev_event_num = 0;
   input_code_t input = NO_ARROW;
   bool objects_displayed= false;
@@ -145,10 +143,11 @@ int main(void)
         debug_display_object_stats(room_get_rooms(), item_get_list(), mob_get_mobs());
         objects_displayed= true;
         continue;
-			case 'i':
-			case 'd':
-        uint8_t action = (input == 'i') ? USE_ITEM : DROP_ITEM;
-        mob_open_player_inventory(action);
+      case 'i':
+        mob_open_player_inventory(USE_ITEM);
+        break;
+      case 'd':
+        mob_open_player_inventory(DROP_ITEM);
         break;
       default:
         continue;
@@ -168,11 +167,12 @@ int main(void)
 
     draw();
     ++turns;
+//    rested_turns = 0; /* TODO: here should be the rested_turns reset but then it resets everytime. Solve it somehow */
   }
 
   /* CLEAN UP */
   if(!player->health) cutscene_dead();
-  free(r);
+  free(room_get_rooms());
   free(room_get_corridors());
 
   return 0;

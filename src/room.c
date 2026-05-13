@@ -108,7 +108,7 @@ corridor_t *room_find_corridor_with_player(const point_t player)
 
 void room_draw_corridor_piece(const corridor_t *c, const point_t player)
 {
-  for(int8_t checked_line = 2; checked_line >= 0; --checked_line){
+  for(int8_t checked_line = 2; checked_line >= 0; --checked_line){ /* TODO: get rid of the magic numbers */
     point_t point = c->line[checked_line].start;
     if(c->line[checked_line].is_vertical){
       for(; point.y != c->line[checked_line].end.y + c->line[checked_line].direction; point.y += c->line[checked_line].direction){
@@ -153,7 +153,7 @@ static void make_corridor(const point_t starting, const point_t ending, const ui
 
   if(initial_orientation == VERTICAL){
     uint8_t dy = abs(starting.y - ending.y);
-    uint8_t turn_at = (dy > 1 ) ? CALC_RAND(dy - 1, 1) : 1;
+    uint8_t turn_at = (dy > 1 ) ? CALC_RAND(dy - 1, 1) : 0; /* NOTE: if the values are the same there's nowhere to turn */
 
     newest_corridor.line[0].direction = newest_corridor.line[2].direction = y_dir;
     newest_corridor.line[1].direction = x_dir;
@@ -165,7 +165,7 @@ static void make_corridor(const point_t starting, const point_t ending, const ui
   }
   else if(initial_orientation == HORIZONTAL){
     uint8_t dx = abs(starting.x - ending.x);
-    uint8_t turn_at = (dx > 1) ? CALC_RAND(dx - 1 , 1) : 1;
+    uint8_t turn_at = (dx > 1) ? CALC_RAND(dx - 1 , 1) : 0; /* NOTE: if the values are the same there's nowhere to turn */
 
     newest_corridor.line[0].direction = newest_corridor.line[2].direction = x_dir;
     newest_corridor.line[1].direction = y_dir;
@@ -177,7 +177,7 @@ static void make_corridor(const point_t starting, const point_t ending, const ui
   }
   else{
     nidebug("Invalid initial orientation received during corridor making!");
-    exit(1);
+    exit(0);
   }
   corridors[corridor_count - 1] = newest_corridor;
 }
@@ -274,7 +274,7 @@ room_t *room_create_rooms(void)
     if((adjacent_cell) <= 8){
       room_t *other_room = window_cell[adjacent_cell].room;
       if(other_room != NULL && other_room->upper_door.pos.x == 0 && other_room->upper_door.pos.y == 0){
-        point_t starting = {.y = rooms[n].pos.y + rooms[n].height, .x = CALC_RAND(rooms[n].width - 2, 1) + rooms[n].pos.x};
+        point_t starting = {.y = rooms[n].pos.y + rooms[n].height, .x = CALC_RAND(rooms[n].width - 2, 1) + rooms[n].pos.x}; /* NOTE: room height is one below the wall, so that's why .y and not .y-1 */
         point_t ending = {.y = other_room->pos.y-1, .x = CALC_RAND(other_room->width - 2, 1) + other_room->pos.x};
 
         make_corridor(starting, ending, VERTICAL);

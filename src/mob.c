@@ -49,7 +49,7 @@ static void remove_mob(mob_t *mob)
   }
   term_putchar_xy(mob->stands_on, mob->pos.x, mob->pos.y);
   if(HAS_ARMOR(mob)) item_destroy(mob->gear.armor); /* TODO: make the armor drop */
-  for(int i = 0; i < INVENTORY_SIZE; ++i){
+  for(unsigned int i = 0; i < INVENTORY_SIZE; ++i){
     if(mob->inventory[i] != INV_EMPTY) item_destroy(mob->inventory[i]);
   }
   free(mob);
@@ -82,7 +82,7 @@ void mob_hide(mob_t mob)
 }
 
 
-mob_t *mob_get_mobs(void) {  return head; }
+mob_t *mob_get_mobs(void) { return head; }
 
 mob_t *mob_get_player(void) { return player; }
 

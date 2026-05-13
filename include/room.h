@@ -41,7 +41,7 @@ extern uint8_t room_get_room_count(void);
 extern room_t *room_create_rooms(void);
 extern room_t *room_get_rooms(void);
 extern room_t *room_find(const point_t p);
-extern uint8_t room_get_num_of_corridors(void);
+extern uint8_t room_get_corridor_count(void);
 extern corridor_t *room_get_corridors(void);
 extern corridor_t *room_find_corridor_with_player(const point_t player);
 extern void room_draw_corridor_piece(const corridor_t *c, const point_t player);
