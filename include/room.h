@@ -17,10 +17,7 @@ typedef struct
 typedef struct room_t
 {
   point_t pos;
-  door_t upper_door;
-  door_t lower_door;
-  door_t left_door;
-  door_t right_door;
+  door_t upper_door, lower_door, left_door, right_door;
   int16_t width;  /* [chars] */
   int16_t height; /* [chars] */
   uint8_t in_cell;

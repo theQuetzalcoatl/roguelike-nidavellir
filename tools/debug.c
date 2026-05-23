@@ -41,12 +41,29 @@ void nidebug(const char *s, ...)
 }
 
 
+#define DOOR_EXISTS(door) (door.pos.x != 0 && door.pos.y != 0) /* TODO: delete this temp macro */
 void debug_display_object_stats(const room_t *r, const item_t *i, const mob_t *m)
 {
 	if(r){
 		for(int i = room_get_room_count() - 1; i >= 0; --i){
-	    term_move_cursor(r[i].pos.x, r[i].pos.y - 1);
-	    printf("R%i:%iR", r[i].pos.x, r[i].pos.y);
+//	    term_move_cursor(r[i].pos.x, r[i].pos.y - 1);
+//	    printf("R%i:%iR", r[i].pos.x, r[i].pos.y);
+      if(DOOR_EXISTS(r[i].upper_door)){
+        term_move_cursor(r[i].upper_door.pos.x, r[i].upper_door.pos.y-1);
+        printf("D%i:%iD", r[i].upper_door.pos.x, r[i].upper_door.pos.y-1);
+      }
+      if(DOOR_EXISTS(r[i].lower_door)){
+        term_move_cursor(r[i].lower_door.pos.x, r[i].lower_door.pos.y+1);
+        printf("D%i:%iD", r[i].lower_door.pos.x, r[i].lower_door.pos.y+1);
+      }
+      if(DOOR_EXISTS(r[i].left_door)){
+        term_move_cursor(r[i].left_door.pos.x+1, r[i].left_door.pos.y);
+        printf("D%i:%iD", r[i].left_door.pos.x+1, r[i].left_door.pos.y);
+      }
+      if(DOOR_EXISTS(r[i].right_door)){
+        term_move_cursor(r[i].right_door.pos.x-1, r[i].right_door.pos.y);
+        printf("D%i:%iD", r[i].right_door.pos.x-1, r[i].right_door.pos.y);
+      }
 		}
   }
 
@@ -62,9 +79,9 @@ void debug_display_object_stats(const room_t *r, const item_t *i, const mob_t *m
     printf("M%i:%iM", m->pos.x, m->pos.y);
   }
 
-  point_t sc_pos = room_get_staircase_pos();
-  term_move_cursor(sc_pos.x, sc_pos.y - 1);
-  printf("S%i:%iS", sc_pos.x, sc_pos.y);
+//  point_t sc_pos = room_get_staircase_pos();
+//  term_move_cursor(sc_pos.x, sc_pos.y - 1);
+//  printf("S%i:%iS", sc_pos.x, sc_pos.y);
 }
 
 

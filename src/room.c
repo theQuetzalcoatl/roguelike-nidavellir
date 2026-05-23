@@ -214,7 +214,7 @@ static int get_neighbouring_empty_cell(cell_t *cells, uint8_t prev_cell_index)
 room_t *room_create_rooms(void)
 {
   room_count = CALC_RAND(MAX_ROOMS_PER_LEVEL, MIN_ROOMS_PER_LEVEL);
-  rooms = malloc(room_count*sizeof(room_t));
+  rooms = calloc(room_count, sizeof(room_t));
 
   if(rooms == NULL){ /* NOTE: should we decrease the room number until MIN in order to try avoiding a crash? */
     nidebug("Could not allocate enough memory for rooms in %s:%i.\n", __FILE__, __LINE__);
