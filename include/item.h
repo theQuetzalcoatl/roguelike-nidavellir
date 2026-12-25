@@ -1,10 +1,9 @@
 #ifndef _ITEM_H
 #define _ITEM_H
 
-
 #include "mob.h"
+#include "room.h"
 #include "terminal.h"
-#include <stdint.h>
 
 #define ITEM_SYMBOL '*'
 #define DROP_ITEM (4u)
@@ -73,8 +72,9 @@ extern item_t *item_get_list(void);
 extern void item_hide(item_t it);
 extern void item_show(item_t it);
 extern void item_free_items(void);
-extern void item_drop(item_t *i, struct mob_t *m);
+extern void item_drop(item_t *restrict i, struct mob_t *restrict m);
 extern void item_destroy(item_t *i);
 extern void item_remove_from_list(item_t *i);
+extern bool is_next_to_door(const point_t p, const room_t *r);
 
 #endif /* _ITEM_H */

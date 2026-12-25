@@ -49,10 +49,10 @@ point_t room_get_staircase_pos(void) { return staircase; }
 
 void room_place_staircase(void)
 {
-  int r = CALC_RAND(room_count-1, 1);
+  int r = CALC_RAND(room_count-1, 1); /* 0th room is the starting one */
 
-  staircase.x = rooms[r].pos.x + 2 + CALC_RAND(rooms[r].width - 4, 0);
-  staircase.y = rooms[r].pos.y + 2 + CALC_RAND(rooms[r].height - 4, 0); /* NOTE: it can implicitly hide an item or - god forbid - a mob */
+  staircase.x = rooms[r].pos.x + CALC_RAND((rooms[r].width * 65 / 100), (rooms[r].width * 35) / 100 );
+  staircase.y = rooms[r].pos.y + CALC_RAND((rooms[r].height * 65 / 100), (rooms[r].height * 35) / 100 ); /* NOTE: it can implicitly hide an item or - god forbid - a mob */
 
   staircase_discovered = false;
 }
@@ -68,7 +68,6 @@ void room_show_staircase(void)
 
 void room_hide_staircase(void)
 {
-
   if(staircase_discovered) room_show_staircase(); /* NOTE: hardcoded stands on is risky, but I like it */
   else term_putchar_xy(EMPTY_SPACE, staircase.x, staircase.y); /* NOTE: hardcoded stands on is risky, but I like it */
 }

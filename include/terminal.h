@@ -32,7 +32,7 @@ extern bool is_object_in_eyesight(const point_t obj1, const point_t obj2);
 
 /* 
   This cannot be an enum otherwise the compiler wont expand the name.
-  For macros, the EXPAND and STRINGIFY macros are still needed to be expanded correctly by the prepocessor.
+  For macros, the STRINGIFY macro is still needed to be expanded correctly by the prepocessor.
 */
 #define  RESET_TEXT 0
 #define  BLACK_TEXT 30

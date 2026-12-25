@@ -1,7 +1,6 @@
 #ifndef _CREATURE_
 #define _CREATURE_
 
-#include <stdint.h>
 #include "terminal.h"
 
 #include "item.h"

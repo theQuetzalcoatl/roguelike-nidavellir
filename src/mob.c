@@ -115,21 +115,23 @@ static void attack(mob_t *attacked_mob)
 
 static void place_into_inventory(mob_t *m, item_t *i)
 {
-  char event_string[200];
-	for(uint8_t slot = 0; slot < INVENTORY_SIZE; ++slot){
-		if(m->inventory[slot] == INV_EMPTY){
-			m->inventory[slot] = i;
-      item_remove_from_list(i);
-			item_hide(*i);
+    char event_string[200];
 
-      if(i->type == I_potion)
-        snprintf(event_string, 50, "You picked up a %s %s", SPEC_ATTR(i, potion_t)->color, i->description);
-      else if(i->type == I_armor){
-        uint8_t max_dur = (SPEC_ATTR(i, armor_t)->type == CLOTH) ? 1 : SPEC_ATTR(i, armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
-        snprintf(event_string, 50, "You picked up a %s armor (%d/%d)", i->description, SPEC_ATTR(i, armor_t)->durability,max_dur); /* TODO: make a common method to get the maximum armor durability */
-      }
-			event_log_add(event_string);
-			return;
+	for(uint8_t slot = 0; slot < INVENTORY_SIZE; ++slot){
+        if(m->inventory[slot] == INV_EMPTY){
+			m->inventory[slot] = i;
+            item_remove_from_list(i);
+            item_hide(*i);
+
+            if(i->type == I_potion)
+                snprintf(event_string, 50, "You picked up a %s %s", SPEC_ATTR(i, potion_t)->color, i->description);
+            else if(i->type == I_armor){
+                uint8_t max_dur = (SPEC_ATTR(i, armor_t)->type == CLOTH) ? 1 : SPEC_ATTR(i, armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
+                snprintf(event_string, 50, "You picked up a %s armor (%d/%d)", i->description, SPEC_ATTR(i, armor_t)->durability,max_dur); /* TODO: make a common method to get the maximum armor durability */
+            }
+
+            event_log_add(event_string);
+            return;
 		}
 	}
 }
@@ -307,6 +309,7 @@ void mob_handle_movement(mob_t *mob, input_code_t step_to)
           free(room_get_rooms());
           free(room_get_corridors()); /* TODO: this sequence kind of occurs at the end of the main function, make this into a function */
           room_reset_corridors();
+          ++player->level;
           generate_world_objects();
           display_runic_lines();
           display_recent_events(); 
@@ -329,7 +332,7 @@ mob_t *mob_summon(const mob_id_t id)
 {
   bool first_summon = true;
 
-  mob_t *summoned_creature = malloc(sizeof(mob_t));
+  mob_t *summoned_creature = calloc(1 ,sizeof(mob_t));
   if(summoned_creature == NULL) exit(1);
 
   switch(id)
@@ -355,7 +358,7 @@ mob_t *mob_summon(const mob_id_t id)
   else{
     if(head) add_to_list(summoned_creature);
     else head = summoned_creature;
-    memset(&summoned_creature->inventory, 0, INVENTORY_WIDTH*INVENTORY_HEIGHT*sizeof(summoned_creature->inventory[0]));
+//    memset(&summoned_creature->inventory, 0, INVENTORY_WIDTH*INVENTORY_HEIGHT*sizeof(summoned_creature->inventory[0]));
   }
 
   return summoned_creature;

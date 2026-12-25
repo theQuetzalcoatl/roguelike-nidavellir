@@ -14,7 +14,7 @@ static void equip(item_t **item);
 
 static item_t *items_head = EMPTY;
 
-static bool is_next_to_door(const point_t p, const room_t *r)
+bool is_next_to_door(const point_t p, const room_t *r)
 {
   return ( ((p.x == r->right_door.pos.x-1) && (p.y == r->right_door.pos.y)) || 
            ((p.x == r->left_door.pos.x+1) && (p.y == r->left_door.pos.y))   ||
@@ -190,7 +190,7 @@ void item_hide(item_t it)
 }
 
 
-void item_drop(item_t *i, struct mob_t *m)
+void item_drop(item_t *restrict i, struct mob_t *restrict m)
 {
   i->stands_on = m->stands_on;
   m->stands_on = ITEM_SYMBOL;

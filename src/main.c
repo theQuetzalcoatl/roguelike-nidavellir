@@ -95,7 +95,8 @@ int main(void)
   display_runic_lines();
   display_player_stats(*player, turns);
   mob_show(player);
-  for(item_t *it = item_get_list(); it; it = it->next) is_object_in_eyesight(it->pos, player->pos) ? item_show(*it) : item_hide(*it);
+  for(item_t *it = item_get_list(); it; it = it->next) 
+      is_object_in_eyesight(it->pos, player->pos) ? item_show(*it) : item_hide(*it);
 
   draw();
   fflush(stdin);
@@ -171,7 +172,7 @@ int main(void)
   }
 
   /* CLEAN UP */
-  if(!player->health) cutscene_dead();
+  if(player->health == 0) cutscene_dead();
   free(room_get_rooms());
   free(room_get_corridors());
 
