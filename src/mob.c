@@ -92,11 +92,8 @@ static void attack(mob_t *attacked_mob)
   int16_t damage = CALC_RAND(20,0);
   item_t *armor = attacked_mob->gear.armor;
 
-  if(HAS_ARMOR(attacked_mob)){
-    if(SPEC_ATTR(armor, armor_t)->durability) damage -= (damage*SPEC_ATTR(armor, armor_t)->type)/10;
-  }
-  attacked_mob->health -= damage;
   if(HAS_ARMOR(attacked_mob) && SPEC_ATTR(armor, armor_t)->durability){
+    damage -= (damage*SPEC_ATTR(armor, armor_t)->type)/10;
     --(SPEC_ATTR(armor, armor_t)->durability);
     
     if(SPEC_ATTR(armor, armor_t)->durability == 0){
@@ -104,6 +101,7 @@ static void attack(mob_t *attacked_mob)
       attacked_mob->gear.armor = NULL;
     }
   }
+  attacked_mob->health -= damage;
 
   if(attacked_mob->health <= 0){
     attacked_mob->health = 0;

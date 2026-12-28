@@ -73,70 +73,41 @@ no_luck:
   }
 
   /* specify item */
-  switch(spawned_item->type)
-  {
+    switch(spawned_item->type) {
     case I_potion:
-      spawned_item->description = strdup("potion");
-      spawned_item->spec_attr = malloc(sizeof(potion_t));
-      char *color = NULL;
+        spawned_item->description = strdup("potion");
+        spawned_item->spec_attr = malloc(sizeof(potion_t));
+        char *color[] = {"red", "blue", "green", "purple", "transparent"};
 
-      switch(CALC_RAND(COLOR_COUNT-1, 0))
-      {
-        case RED: color = strdup("red");
-          break;
-        case BLUE: color = strdup("blue");
-          break;
-        case GREEN: color = strdup("green");
-          break;
-        case PURPLE: color = strdup("purple");
-          break;
-        case TRANSPARENT: color = strdup("transparent");
-          break;
-        default: color = strdup("COLOR");
-      }
-      SPEC_ATTR(spawned_item, potion_t)->color = color;
+        SPEC_ATTR(spawned_item, potion_t)->color = strdup(color[ CALC_RAND(ELEMENT_COUNT(color) - 1, 0) ]);
 
-      for(item_t *it = item_get_list(); it; it = it->next){
-        if(it->type == I_potion && !strcmp(color, SPEC_ATTR(it, potion_t)->color)){
-          spawned_item->use = it->use;
-          break;
+        for(item_t *it = item_get_list(); it; it = it->next){
+            if(it->type == I_potion && !strcmp(SPEC_ATTR(spawned_item, potion_t)->color, SPEC_ATTR(it, potion_t)->color)){
+              spawned_item->use = it->use;
+              break;
+            }
         }
-      }
 
-      if(spawned_item->use == NULL)  spawned_item->use = rand()%100 > 50 ? health_up_by_10 : health_up_by_5;
-      break;
+        if(spawned_item->use == NULL)  spawned_item->use = rand()%100 > 50 ? health_up_by_10 : health_up_by_5;
+        break;
 
     case I_armor:
-      spawned_item->spec_attr = malloc(sizeof(armor_t)); /* TODO: free it in item_remove  */
-      int type = CALC_RAND(ARMOR_TYPE_COUNT-1, CLOTH);
-      SPEC_ATTR(spawned_item, armor_t)->durability = type*10;
+        spawned_item->spec_attr = malloc(sizeof(armor_t)); /* TODO: free it in item_remove  */
 
-      switch(type)
-      {
-        case CLOTH:
-          spawned_item->description = strdup("Cloth");
-          SPEC_ATTR(spawned_item, armor_t)->durability = 1; 
-          break;
-        case GAMBISON:
-          spawned_item->description = strdup("Gambison");
-          break;
-        case MAIL:
-          spawned_item->description = strdup("Mail");
-          break;
-        case PLATE:
-          spawned_item->description = strdup("Plate");
-          break;
-        default: 
-          spawned_item->description = strdup("FILL ARMOR DESC"); 
-      }
-      SPEC_ATTR(spawned_item, armor_t)->type = type;
-      spawned_item->use = equip;
-      break;
+        int type = CALC_RAND(ARMOR_TYPE_COUNT-1, CLOTH);
+        char *armor_descs[] = {"Cloth", "Gambison", "Mail", "Plate"};
+
+        SPEC_ATTR(spawned_item, armor_t)->durability = (type == CLOTH) ? 1 : type*10;
+        spawned_item->description = strdup(armor_descs[type]);
+
+        SPEC_ATTR(spawned_item, armor_t)->type = type;
+        spawned_item->use = equip;
+        break;
 
     default: nidebug("Invalid item type!"); 
-  }
+    }
 
-  return spawned_item;
+    return spawned_item;
 }
 
 

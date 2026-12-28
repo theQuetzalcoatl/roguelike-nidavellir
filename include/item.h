@@ -39,17 +39,6 @@ typedef struct
   char *color;
 }potion_t;
 
-enum POTION_COLOR
-{
-  RED,
-  BLUE,
-  GREEN,
-  PURPLE,
-  TRANSPARENT,
-  COLOR_COUNT
-};
-
-
 /* -------- ARMOR -------- */
 
 typedef struct

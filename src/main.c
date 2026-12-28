@@ -27,6 +27,8 @@ static void handle_ctrl_c(int unused)
   exit(1); // run the 'atexit' functions
 }
 
+// NOTE: refactor this 
+uint64_t turns = 0;
 
 void draw(void)
 {
@@ -71,7 +73,7 @@ void generate_world_objects(void)
 int main(void)
 {
   mob_t *player = NULL;
-  uint64_t turns = 0, prev_event_num = 0;
+  uint64_t prev_event_num = 0;
   input_code_t input = NO_ARROW;
   bool objects_displayed= false;
   uint64_t rested_turns = 0;
