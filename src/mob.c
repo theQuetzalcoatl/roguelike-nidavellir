@@ -297,26 +297,26 @@ void mob_handle_movement(mob_t *mob, input_code_t step_to)
       break;
 
     case STAIRS:
-      if(mob == player){
-          for(mob_t *m = head->next; m;){ /* removing every mob except the player */
-            mob_t *mm = m->next;
-            remove_mob(m);
-            m = mm;
-          }
-          item_free_items();
-          free(room_get_rooms());
-          free(room_get_corridors()); /* TODO: this sequence kind of occurs at the end of the main function, make this into a function */
-          room_reset_corridors();
-          ++player->level;
-          generate_world_objects();
-          display_runic_lines();
-          display_recent_events(); 
+        if(mob == player){
+            for(mob_t *m = head->next; m;){ /* removing every mob except the player */
+                mob_t *mm = m->next;
+                remove_mob(m);
+                m = mm;
+            }
+            item_free_items();
+            free(room_get_rooms());
+            free(room_get_corridors()); /* TODO: this sequence kind of occurs at the end of the main function, make this into a function */
+            room_reset_corridors();
+            ++player->level;
+            generate_world_objects();
+            display_runic_lines();
+            display_recent_events(); 
       }
       break;
 
     default:
-      nidebug("Unknown object ahead:[%c] in %s:%d", obj_ahead, __FILE__, __LINE__);
-  }
+        nidebug("Unknown object ahead:[%c] in %s:%d", obj_ahead, __FILE__, __LINE__);
+    }
 
   if(mob == player && player->stands_on == ROOM_DOOR){
     point_t new_pos = (point_t){.x = player->pos.x + dx, .y = player->pos.y + dy}; /* *2 is necessary because when we *would* arrive at a door we also want to check further for corridor as well */
@@ -356,7 +356,6 @@ mob_t *mob_summon(const mob_id_t id)
   else{
     if(head) add_to_list(summoned_creature);
     else head = summoned_creature;
-//    memset(&summoned_creature->inventory, 0, INVENTORY_WIDTH*INVENTORY_HEIGHT*sizeof(summoned_creature->inventory[0]));
   }
 
   return summoned_creature;
@@ -378,27 +377,42 @@ void mob_update(mob_t *mob, input_code_t step_to)
     mob_handle_movement(mob, step_to);
     mob_show(mob);
   }
-  else{
-    int32_t dx = mob->pos.x - player->pos.x;
-    int32_t dy = mob->pos.y - player->pos.y;
+    else{
+        int32_t dx = mob->pos.x - player->pos.x;
+        int32_t dy = mob->pos.y - player->pos.y;
+        point_t p = mob->pos;
 
     if( (1*1 + 1*1) < (dx*dx + dy*dy) ){  /* Is mob near the player? */
-      if(is_object_in_eyesight(mob->pos, player->pos)){
-        if(abs(dx) > abs(dy)) (dx > 0) ? mob_handle_movement(mob, STEP_LEFT) : mob_handle_movement(mob, STEP_RIGHT);
-        else (dy > 0) ? mob_handle_movement(mob, STEP_UP) : mob_handle_movement(mob, STEP_DOWN);
-        mob_show(mob);
-        mob->last_seen = player->pos;
-      }
-      else{
-        move_towards_last_seen_pos(mob);
-        mob_hide(*mob);
-      }
+        if(is_object_in_eyesight(mob->pos, player->pos)){ // TODO: if in eyesight then update last seen pos first so move_towards_last_seen_pos can be used
+            if(abs(dx) > abs(dy)){
+                (dx > 0) ? mob_handle_movement(mob, STEP_LEFT) : mob_handle_movement(mob, STEP_RIGHT);
+                /* try to dogde obsticle up ahead if stuck */
+                if(mob->pos.x == p.x && mob->pos.y == p.y ){
+                    if(term_getchar_xy(mob->pos.x, mob->pos.y+1) == ROOM_FLOOR && player->pos.y >= mob->pos.y) mob_handle_movement(mob, STEP_DOWN);
+                    else if(term_getchar_xy(mob->pos.x, mob->pos.y-1) == ROOM_FLOOR && player->pos.y <= mob->pos.y) mob_handle_movement(mob, STEP_UP);
+                }
+            }
+            else{
+                (dy > 0) ? mob_handle_movement(mob, STEP_UP) : mob_handle_movement(mob, STEP_DOWN);
+                /* try to dogde obsticle up ahead if stuck */
+                if(mob->pos.x == p.x && mob->pos.y == p.y ){
+                    if(term_getchar_xy(mob->pos.x+1, mob->pos.y) == ROOM_FLOOR && player->pos.x >= mob->pos.x) mob_handle_movement(mob, STEP_RIGHT);
+                    else if(term_getchar_xy(mob->pos.x-1, mob->pos.y) == ROOM_FLOOR && player->pos.x <= mob->pos.x) mob_handle_movement(mob, STEP_LEFT);
+                }
+            }
+            mob->last_seen = player->pos;
+            mob_show(mob);
+        }
+        else{
+            move_towards_last_seen_pos(mob);
+            mob_hide(*mob); 
+        }
     }
     else{
       mob_show(mob);
       attack(player);
       g_input_source = USER_INPUT;
-      event_log_add("*the mob* cut you badly!");
+      event_log_add("*the mob* cut you badly!"); // TODO: make this function var param so it can be formatted
     }
   }
 }
