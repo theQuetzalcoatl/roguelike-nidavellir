@@ -23,6 +23,7 @@ extern void draw(void);
 extern bool g_game_is_running;
 extern bool g_input_source;
 
+
 #define UPPER_EDGE_OF_MAP (-1)
 #define LEFT_EDGE_OF_MAP  (-1)
 
@@ -137,65 +138,65 @@ static void place_into_inventory(mob_t *m, item_t *i)
 
 void mob_open_player_inventory(const uint8_t action)
 {
-  for(uint8_t row = 0; row < RUNIC_LINE_POS; ++row){
-  	term_move_cursor(0, row);
-    for(uint8_t col = 0; col < TERMINAL_WIDTH-2; ++col) printf(" ");
-  }
-
-  draw();
-  term_move_cursor(0,0);
-
-	mob_t *p = mob_get_player();
-
-	for(uint8_t slot = 0; slot < INVENTORY_SIZE; ++slot){
-		if(p->inventory[slot] != INV_EMPTY){
-      if(p->inventory[slot]->type == I_potion)
-        printf(" %d %s %s\n", slot, SPEC_ATTR(p->inventory[slot], potion_t)->color, p->inventory[slot]->description); /* NOTE: this is temporary */
-      else if(p->inventory[slot]->type == I_armor){
-        uint8_t max_dur = (SPEC_ATTR(p->inventory[slot], armor_t)->type == CLOTH) ? 1 : SPEC_ATTR(p->inventory[slot], armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
-        printf(" %d %s armor (%d/%d)\n", slot, p->inventory[slot]->description, SPEC_ATTR(p->inventory[slot], armor_t)->durability, max_dur);
-      }
+    for(uint8_t row = 0; row < RUNIC_LINE_POS; ++row){
+        term_move_cursor(0, row);
+        for(uint8_t col = 0; col < TERMINAL_WIDTH-2; ++col) printf(" ");
     }
-		else{
-      SET_FG_COLOR(WHITE_TEXT);
-      printf( " x empty\n" );
-      SET_FG_COLOR(RESET_TEXT);
-    }
-	}
 
-  term_move_cursor(0, RUNIC_LINE_POS - 1);
-  char *action_str = (action == DROP_ITEM) ? "drop" : "use";
-  printf("Press 0-8 to choose which item to %s, any other key to get back...\n", action_str);
-	uint8_t requested_slot = get_keypress() - '0';
+    draw();
+    term_move_cursor(0,0);
 
-  if(requested_slot < INVENTORY_SIZE){
-		if(p->inventory[requested_slot] != INV_EMPTY){
-      if(action == USE_ITEM){
-        p->inventory[requested_slot]->use(&(p->inventory[requested_slot]));
+    mob_t *p = mob_get_player();
 
-        if(p->stands_on == ITEM_SYMBOL){
-          for(item_t *i = item_get_list(); i; i = i->next){
-            if(i->pos.x == p->pos.x && i->pos.y == p->pos.y){
-              p->stands_on = i->stands_on;
-              place_into_inventory(p, i);
-              break;
+    for(uint8_t slot = 0; slot < INVENTORY_SIZE; ++slot){
+        if(p->inventory[slot] != INV_EMPTY){
+            if(p->inventory[slot]->type == I_potion)
+                printf(" %d %s %s\n", slot, SPEC_ATTR(p->inventory[slot], potion_t)->color, p->inventory[slot]->description); /* NOTE: this is temporary */
+            else if(p->inventory[slot]->type == I_armor){
+                uint8_t max_dur = (SPEC_ATTR(p->inventory[slot], armor_t)->type == CLOTH) ? 1 : SPEC_ATTR(p->inventory[slot], armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
+                printf(" %d %s armor (%d/%d)\n", slot, p->inventory[slot]->description, SPEC_ATTR(p->inventory[slot], armor_t)->durability, max_dur);
             }
-          }
         }
-      }
-      else if(action == DROP_ITEM && p->stands_on == ROOM_FLOOR){
-        item_drop(p->inventory[requested_slot], p);
-        p->inventory[requested_slot] = INV_EMPTY;
-      }
-		}
-		else event_log_add("You found nothing in your backpack");
+		else{
+            SET_FG_COLOR(WHITE_TEXT);
+            printf( " x empty\n" );
+            SET_FG_COLOR(RESET_TEXT);
+        }
+    }
+
+    term_move_cursor(0, RUNIC_LINE_POS - 1);
+    char *action_str = (action == DROP_ITEM) ? "drop" : "use";
+    printf("Press 0-8 to choose which item to %s, any other key to get back...\n", action_str);
+    uint8_t requested_slot = get_keypress() - '0';
+
+    if(requested_slot < INVENTORY_SIZE){
+        if(p->inventory[requested_slot] != INV_EMPTY){
+            if(action == USE_ITEM){
+                p->inventory[requested_slot]->use(&(p->inventory[requested_slot]));
+
+                if(p->stands_on == ITEM_SYMBOL){
+                    for(item_t *i = item_get_list(); i; i = i->next){
+                        if(i->pos.x == p->pos.x && i->pos.y == p->pos.y){
+                            p->stands_on = i->stands_on;
+                            place_into_inventory(p, i);
+                            break;
+                        }
+                    }
+                }
+            }
+            else if(action == DROP_ITEM && p->stands_on == ROOM_FLOOR){
+                item_drop(p->inventory[requested_slot], p);
+                p->inventory[requested_slot] = INV_EMPTY;
+            }
+        }
+        else event_log_add("You found nothing in your backpack");
 	}
 
-  for(uint8_t col = 0; col < TERMINAL_WIDTH-2; ++col){
-    for(uint8_t row = 0; row < RUNIC_LINE_POS; ++row) term_putchar_xy(term_getchar_xy(col, row), col, row);
-  }
+    for(uint8_t col = 0; col < TERMINAL_WIDTH-2; ++col){
+        for(uint8_t row = 0; row < RUNIC_LINE_POS; ++row) term_putchar_xy(term_getchar_xy(col, row), col, row);
+    }
 
-  draw();
+    draw();
 }
 
 void mob_handle_movement(mob_t *mob, input_code_t step_to)
@@ -307,7 +308,7 @@ void mob_handle_movement(mob_t *mob, input_code_t step_to)
             free(room_get_rooms());
             free(room_get_corridors()); /* TODO: this sequence kind of occurs at the end of the main function, make this into a function */
             room_reset_corridors();
-            ++player->level;
+            ++Nidavellir.depth; 
             generate_world_objects();
             display_runic_lines();
             display_recent_events(); 

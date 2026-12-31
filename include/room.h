@@ -8,6 +8,14 @@
 #define MAX_DOOR_NUM (4u)
 #define MIN_DOOR_NUM (1u)
 
+typedef struct  /* I KNOW it shouldn't be here, i'm lazy */
+{
+    uint64_t turns;
+    uint8_t depth;
+}game_t; 
+
+extern game_t Nidavellir;
+
 typedef struct
 {
   point_t pos;

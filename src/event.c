@@ -3,11 +3,11 @@
 #include <stdint.h>
 #include <string.h>
 #include "debug.h"
+#include "room.h"
 
 static char **event_logs = NULL;
 static uint64_t entry_num = 0;
 
-extern uint64_t turns;
 
 #define NULL_TERM (1u)
 
@@ -15,7 +15,7 @@ extern uint64_t turns;
 void event_log_add(const char *event)
 {
     char turnstamped_event[1000] = {0};
-    uint8_t event_str_length = sprintf(turnstamped_event, "[%ld]  %s", turns, event) + NULL_TERM;
+    uint8_t event_str_length = sprintf(turnstamped_event, "[%ld]  %s", Nidavellir.turns, event) + NULL_TERM;
     char **original_event_logs = event_logs;
 
     event_logs  = realloc(event_logs, sizeof(char*) * (entry_num + 1));

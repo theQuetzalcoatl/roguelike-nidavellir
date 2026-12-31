@@ -35,9 +35,9 @@ void display_runic_lines(void)
 void display_player_stats(const mob_t player, const uint64_t turns)
 {
   term_move_cursor(6, RUNIC_LINE_POS + 2);
-  printf("health: %d/%d    ", player.health, PLAYER_MAX_HEALTH);
+  printf("HP: %d/%d    ", player.health, PLAYER_MAX_HEALTH);
   term_move_cursor(6, RUNIC_LINE_POS + 3);
-  printf("level: %d    ", player.level);
+  printf("depth: %d    ", Nidavellir.depth);
   term_move_cursor(6, RUNIC_LINE_POS + 4);
   printf("Turns: %ld", turns);
   term_move_cursor(6, RUNIC_LINE_POS + 5);
