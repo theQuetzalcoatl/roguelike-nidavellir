@@ -94,10 +94,10 @@ no_luck:
     case I_armor:
         spawned_item->spec_attr = malloc(sizeof(armor_t)); /* TODO: free it in item_remove  */
 
-        int type = CALC_RAND(ARMOR_TYPE_COUNT-1, CLOTH);
-        char *armor_descs[] = {"Cloth", "Gambison", "Mail", "Plate"};
+        int type = CALC_RAND(ARMOR_TYPE_COUNT-1, CLOAK);
+        char *armor_descs[] = {"Cloak", "Gambison", "Mail", "Plate"};
 
-        SPEC_ATTR(spawned_item, armor_t)->durability = (type == CLOTH) ? 1 : type*10;
+        SPEC_ATTR(spawned_item, armor_t)->durability = (type == CLOAK) ? 1 : type*10;
         spawned_item->description = strdup(armor_descs[type]);
 
         SPEC_ATTR(spawned_item, armor_t)->type = type;

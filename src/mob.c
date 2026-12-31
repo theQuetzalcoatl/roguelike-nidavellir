@@ -125,7 +125,7 @@ static void place_into_inventory(mob_t *m, item_t *i)
             if(i->type == I_potion)
                 snprintf(event_string, 50, "You picked up a %s %s", SPEC_ATTR(i, potion_t)->color, i->description);
             else if(i->type == I_armor){
-                uint8_t max_dur = (SPEC_ATTR(i, armor_t)->type == CLOTH) ? 1 : SPEC_ATTR(i, armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
+                uint8_t max_dur = (SPEC_ATTR(i, armor_t)->type == CLOAK ) ? 1 : SPEC_ATTR(i, armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
                 snprintf(event_string, 50, "You picked up a %s armor (%d/%d)", i->description, SPEC_ATTR(i, armor_t)->durability,max_dur); /* TODO: make a common method to get the maximum armor durability */
             }
 
@@ -153,7 +153,7 @@ void mob_open_player_inventory(const uint8_t action)
             if(p->inventory[slot]->type == I_potion)
                 printf(" %d %s %s\n", slot, SPEC_ATTR(p->inventory[slot], potion_t)->color, p->inventory[slot]->description); /* NOTE: this is temporary */
             else if(p->inventory[slot]->type == I_armor){
-                uint8_t max_dur = (SPEC_ATTR(p->inventory[slot], armor_t)->type == CLOTH) ? 1 : SPEC_ATTR(p->inventory[slot], armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
+                uint8_t max_dur = (SPEC_ATTR(p->inventory[slot], armor_t)->type == CLOAK) ? 1 : SPEC_ATTR(p->inventory[slot], armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
                 printf(" %d %s armor (%d/%d)\n", slot, p->inventory[slot]->description, SPEC_ATTR(p->inventory[slot], armor_t)->durability, max_dur);
             }
         }

@@ -32,7 +32,7 @@ void display_runic_lines(void)
 }
     
 
-void display_player_stats(const mob_t player, const uint64_t turns)
+void display_stats(const mob_t player, const uint64_t turns)
 {
   term_move_cursor(6, RUNIC_LINE_POS + 2);
   printf("HP: %d/%d    ", player.health, PLAYER_MAX_HEALTH);
@@ -45,7 +45,7 @@ void display_player_stats(const mob_t player, const uint64_t turns)
   term_move_cursor(6, RUNIC_LINE_POS + 5);
   if(HAS_ARMOR(&player)){
     item_t *armor = player.gear.armor;
-    uint8_t max_dur = (SPEC_ATTR(armor, armor_t)->type == CLOTH) ? 1 : SPEC_ATTR(armor, armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
+    uint8_t max_dur = (SPEC_ATTR(armor, armor_t)->type == CLOAK) ? 1 : SPEC_ATTR(armor, armor_t)->type*10; /* TODO: tie this to the original max durability calc somehow  */
     printf("Armor: %s (%d/%d)", armor->description, SPEC_ATTR(armor, armor_t)->durability, max_dur);
   }
   else printf("Armor: None");

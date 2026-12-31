@@ -68,6 +68,9 @@ void generate_world_objects(void)
     int type = (oo > 8000) ? I_armor : I_potion;
     item_spawn(type);
   }
+
+  for(item_t *it = item_get_list(); it; it = it->next) 
+      is_object_in_eyesight(it->pos, mob_get_player()->pos ) ? item_show(*it) : item_hide(*it);
 }
 
 
@@ -96,7 +99,7 @@ int main(void)
 
   /* show stuff */
   display_runic_lines();
-  display_player_stats(*player, Nidavellir.turns);
+  display_stats(*player, Nidavellir.turns);
   mob_show(player);
   for(item_t *it = item_get_list(); it; it = it->next) 
       is_object_in_eyesight(it->pos, player->pos) ? item_show(*it) : item_hide(*it);
@@ -163,7 +166,7 @@ int main(void)
 		mob_show(player); /* NOTE: needs to be done, when the player is out of inv. space and approaches an item, the drawing sequence
 													is not the best, resulting in the player disappearing. it temporarily fixes it */
 
-    display_player_stats(*player, Nidavellir.turns);
+    display_stats(*player, Nidavellir.turns);
     if(prev_event_num < event_get_entry_num()){
       prev_event_num = event_get_entry_num();
       display_recent_events(); 

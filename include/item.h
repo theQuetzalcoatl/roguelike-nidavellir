@@ -49,7 +49,7 @@ typedef struct
 
 enum ARMOR_TYPE
 {
-  CLOTH,
+  CLOAK,
   GAMBISON,
   MAIL,
   PLATE,
