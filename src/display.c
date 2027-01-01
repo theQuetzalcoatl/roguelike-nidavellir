@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <ctype.h>
 #include "display.h"
 #include "input.h"
 #include "room.h"
@@ -123,26 +124,32 @@ void display_to_player_window(const char * const option)
 
 void display_recent_events(void)
 {
-  term_move_cursor(LOWER_DIVIDING_LINE_X_POS + 2, RUNIC_LINE_POS + 1);
-  for(uint8_t col = LOWER_DIVIDING_LINE_X_POS + 2; col < TERMINAL_WIDTH-2; ++col){
+    term_move_cursor(LOWER_DIVIDING_LINE_X_POS + 2, RUNIC_LINE_POS + 1);
+    for(uint8_t col = LOWER_DIVIDING_LINE_X_POS + 2; col < TERMINAL_WIDTH-2; ++col){
     for(uint8_t row = RUNIC_LINE_POS + 1; row < TERMINAL_HEIGHT; ++row) term_putchar_xy(EMPTY_SPACE, col, row);
-  }
-
-  term_move_cursor(LOWER_DIVIDING_LINE_X_POS + 2, RUNIC_LINE_POS + 1);
-
-  uint8_t current_line = RUNIC_LINE_POS + 1;
-  char **entries = event_get_entries();
-  uint64_t entry_num = event_get_entry_num();
-  entries += entry_num - 1;
-  uint8_t lines_to_print = (entry_num <= (TERMINAL_HEIGHT - RUNIC_LINE_POS - 1)) ? entry_num : TERMINAL_HEIGHT - RUNIC_LINE_POS - 1;
-
-  if(entries){
-    while(lines_to_print){
-      printf("%s", *entries);
-      ++current_line;
-      term_move_cursor(LOWER_DIVIDING_LINE_X_POS + 2, current_line);
-      --entries;
-      --lines_to_print;
     }
-  }
+
+    term_move_cursor(LOWER_DIVIDING_LINE_X_POS + 2, RUNIC_LINE_POS + 1);
+
+    uint8_t current_line = RUNIC_LINE_POS + 1;
+    char **entries = event_get_entries();
+    uint64_t entry_num = event_get_entry_num();
+
+    entries += entry_num - 1;
+
+    uint8_t lines_to_print = (entry_num <= (TERMINAL_HEIGHT - RUNIC_LINE_POS - 1)) ? entry_num : TERMINAL_HEIGHT - RUNIC_LINE_POS - 1;
+    char *entry_wo_turnstamp = *entries;
+  
+
+    if(entries){
+        while(lines_to_print){
+            while(!isalpha(*entry_wo_turnstamp)) ++entry_wo_turnstamp;
+            printf("%s", entry_wo_turnstamp);
+            ++current_line;
+            term_move_cursor(LOWER_DIVIDING_LINE_X_POS + 2, current_line);
+            --entries;
+            --lines_to_print;
+            entry_wo_turnstamp = *entries;
+        }
+    }
 }
